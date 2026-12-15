@@ -1,0 +1,25 @@
+name: PHP CI & Artifact
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint and run assertions
+        run: |
+          set -o pipefail
+          php -l duration_parser.php
+          php -d zend.assertions=1 -d assert.exception=1 duration_parser.php | tee test-report.txt
+          echo "### Test Report" >> "$GITHUB_STEP_SUMMARY"
+          cat test-report.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: duration-test-report
+          path: test-report.txt
